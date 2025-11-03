@@ -8,25 +8,33 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
-      overflow: hidden;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
       background: radial-gradient(circle at center, #000814, #00010a 90%);
       color: #fff;
-      font-family: 'Inter', sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
+      overflow: hidden;
     }
 
-    /* Animated gradient background overlay */
+    /* Animated gradient overlay */
     body::before {
       content: "";
-      position: absolute;
-      inset: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
       background: linear-gradient(135deg, #001233, #001b44, #000a1f);
       background-size: 400% 400%;
       animation: gradientMove 16s ease infinite;
@@ -41,9 +49,11 @@
 
     /* Glowing particles */
     canvas {
-      position: absolute;
+      position: fixed;
       top: 0;
       left: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 1;
       pointer-events: none;
     }
@@ -53,13 +63,19 @@
       z-index: 2;
       text-align: center;
       background: rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(0, 153, 255, 0.2);
+      border: 1px solid rgba(0, 153, 255, 0.25);
       border-radius: 1.25rem;
-      backdrop-filter: blur(10px);
-      padding: 3rem;
+      backdrop-filter: blur(12px);
+      padding: 3rem 2rem;
       max-width: 540px;
-      box-shadow: 0 0 25px rgba(0, 153, 255, 0.2);
+      box-shadow: 0 0 35px rgba(0, 153, 255, 0.25);
       transition: all 0.8s ease;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
     }
 
     .loader {
@@ -81,12 +97,8 @@
       border-top-color: #0077ff;
       animation: spinReverse 3s linear infinite;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes spinReverse {
-      to { transform: rotate(-360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
 
     h1 {
       margin-top: 0.5rem;
@@ -97,8 +109,9 @@
     p {
       color: #cfd9e3;
       margin: 0.6rem 0;
-      line-height: 1.5;
+      line-height: 1.6;
     }
+
     .highlight {
       color: #00aaff;
       font-family: monospace;
@@ -121,8 +134,8 @@
       box-shadow: 0 0 20px rgba(0,153,255,0.4);
     }
     .button:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 30px rgba(0,153,255,0.7);
+      transform: scale(1.07);
+      box-shadow: 0 0 35px rgba(0,153,255,0.8);
     }
 
     .fade {
@@ -133,6 +146,15 @@
     .fade.show {
       opacity: 1;
       transform: scale(1);
+    }
+
+    @media (max-width: 480px) {
+      .content {
+        padding: 2rem 1.5rem;
+        border-radius: 1rem;
+      }
+      h1 { font-size: 1.6rem; }
+      .button { font-size: 0.95rem; padding: 0.8rem 1.4rem; }
     }
   </style>
 </head>
@@ -150,12 +172,14 @@
     const canvas = document.getElementById("particles");
     const ctx = canvas.getContext("2d");
     let w, h, particles = [];
+
     function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
     }
     window.addEventListener("resize", resize);
     resize();
+
     for (let i = 0; i < 40; i++) {
       particles.push({
         x: Math.random() * w,
@@ -165,12 +189,13 @@
         dy: (Math.random() - 0.5) * 0.3
       });
     }
+
     function draw() {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "rgba(0,150,255,0.6)";
       particles.forEach(p => {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
         p.x += p.dx;
         p.y += p.dy;
@@ -211,6 +236,7 @@
         showConfirmation();
       }
     }
+
     content.classList.add("show");
     nextStep();
 
